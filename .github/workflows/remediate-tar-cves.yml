@@ -23,7 +23,7 @@ jobs:
           npm install pm2@latest --save --ignore-scripts
           npm install --package-lock-only --ignore-scripts
           npm ci --ignore-scripts
-          npm audit --json > ../../npm-audit-express.json || true
+          npm audit --json > /tmp/npm-audit-express.json || true
       - name: Upgrade React toolchain and regenerate frontend lockfile
         working-directory: react/crud/frontend
         run: |
@@ -31,21 +31,22 @@ jobs:
           npm install --package-lock-only --ignore-scripts
           npm ci --ignore-scripts
           npm run build
-          npm audit --json > ../../../npm-audit-react-frontend.json || true
+          npm audit --json > /tmp/npm-audit-react-frontend.json || true
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: npm-audit-study-web
           path: |
-            npm-audit-express.json
-            npm-audit-react-frontend.json
+            /tmp/npm-audit-express.json
+            /tmp/npm-audit-react-frontend.json
           if-no-files-found: warn
       - name: Create remediation pull request
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: security/remediate-tar-cves-generated
+          base: master
           delete-branch: false
           title: "security: remediate bundled tar vulnerabilities"
           body: |
