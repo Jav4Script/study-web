@@ -11,11 +11,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "body-parser": "^1.18.3",
-    "express": "4.16.3",
-    "pm2": "3.0.4"
+    "body-parser": "^2.4.0",
+    "express": "^4.22.3",
+    "pm2": "^7.1.4"
   },
   "devDependencies": {
-    "nodemon": "1.18.4"
+    "nodemon": "^3.1.14"
   }
 }
