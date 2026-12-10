@@ -30,7 +30,7 @@ jobs:
       - name: Production build
         run: npm run build
       - name: Security audit
-        id: audit
+        if: always()
         continue-on-error: true
         run: npm audit --json > /tmp/frontend-npm-audit.json
       - name: Upload audit report
