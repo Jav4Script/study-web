@@ -1,0 +1,42 @@
+name: Frontend Vite migration validation
+
+on:
+  pull_request:
+    paths:
+      - "react/crud/frontend/**"
+      - ".github/workflows/frontend-vite-migration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react/crud/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: react/crud/frontend/package-lock.json
+      - name: Generate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Clean install
+        run: npm ci --ignore-scripts
+      - name: Production build
+        run: npm run build
+      - name: Security audit
+        id: audit
+        continue-on-error: true
+        run: npm audit --json > /tmp/frontend-npm-audit.json
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-vite-migration-audit
+          path: /tmp/frontend-npm-audit.json
+          if-no-files-found: ignore
